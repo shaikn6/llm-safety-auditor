@@ -1,0 +1,28 @@
+fastapi>=0.165.0
+uvicorn[standard]>=0.54.0
+slowapi>=0.1.10
+sqlalchemy>=2.1.9
+pydantic>=2.14.4
+
+# Semantic detection (falls back to TF-IDF if not installed)
+sentence-transformers>=6.3.0
+
+# PDF generation
+reportlab>=5.1.0
+
+# Dashboard
+streamlit>=1.67.0
+plotly>=7.1.0
+pandas>=3.1.1
+
+# Visualization
+matplotlib>=3.11.2
+numpy>=2.5.5,<2.6
+
+# Testing
+pytest>=9.2.0
+pytest-cov>=7.1.0
+httpx>=0.28.1
+
+# Dev
+python-dotenv>=1.2.4

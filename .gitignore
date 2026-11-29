@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+*.py[cod]
+*.pyo
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.env
+*.db
+*.sqlite
+.DS_Store
+llm_safety_auditor.db
+audit_report.json
+audit_report.pdf
+
+# Local virtual environments
+.venv/
+venv/
+litellm/
