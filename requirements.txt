@@ -22,7 +22,7 @@ numpy>=2.5.5,<2.6
 # Testing
 pytest>=9.2.0
 pytest-cov>=7.1.0
-httpx>=0.28.1
+httpx>=0.29.0
 
 # Dev
 python-dotenv>=1.2.4
