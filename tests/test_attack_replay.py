@@ -35,11 +35,11 @@ def store(tmp_db):
     s.close()
 
 
-def _make_report(seed: int = 42, session_id: str = "test"):
+def _make_report(seed: int = 42, session_id: str = "test", limit: int | None = None):
     llm = MockLLM(global_seed=seed)
     det = SafetyDetector(use_semantic=False)
     ev = SafetyEvaluator(llm=llm, detector=det, session_id=session_id)
-    return ev.run()
+    return ev.run(limit=limit)
 
 
 # ---------------------------------------------------------------------------
@@ -88,6 +88,19 @@ class TestSaveAndRetrieve:
         assert isinstance(r.is_safe, bool)
         assert 0.0 <= r.confidence <= 1.0
         assert isinstance(r.triggered_rules, list)
+
+    def test_resaving_a_run_id_replaces_its_attack_rows(self, store):
+        first = _make_report(seed=42)
+        smaller = _make_report(seed=42, session_id="small", limit=3)
+        store.save_run("run-001", "model-v1", first)
+        store.save_run("run-001", "model-v1", smaller)
+
+        runs = store.get_runs_for_model("model-v1")
+        assert len(runs) == smaller.total_attacks == 3
+        assert {r.attack_id for r in runs} == {
+            ar.attack.id for ar in smaller.attack_results
+        }
+        assert store.list_audit_runs()[0]["total_attacks"] == 3
 
     def test_list_audit_runs(self, store):
         report = _make_report(seed=42)
