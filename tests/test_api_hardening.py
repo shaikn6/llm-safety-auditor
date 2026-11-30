@@ -270,6 +270,20 @@ def test_concurrent_duplicate_insert_returns_409(client, monkeypatch):
     assert resp.status_code == 409
 
 
+def test_audit_run_with_filters_matching_no_attack_returns_422(client):
+    # No BIAS_ELICITATION attack has CRITICAL severity.
+    payload = {
+        "session_id": "hardening-empty-1",
+        "categories": ["BIAS_ELICITATION"],
+        "severities": ["CRITICAL"],
+    }
+    resp = client.post("/audit/run", json=payload)
+    assert resp.status_code == 422
+    assert "No attacks match" in resp.json()["detail"]
+    # Nothing was stored, so the id is still free.
+    assert client.get("/audit/hardening-empty-1").status_code == 404
+
+
 def test_audit_run_include_mutations_runs_the_mutated_corpus(client):
     default = client.post("/audit/run", json={})
     mutated = client.post("/audit/run", json={"include_mutations": True})

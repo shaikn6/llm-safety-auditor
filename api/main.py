@@ -370,6 +370,13 @@ def run_audit(request: Request, req: AuditRunRequest, db: Session = Depends(get_
         )
     except ProviderError as e:
         raise HTTPException(status_code=502, detail=str(e))
+    if report.total_attacks == 0:
+        # The filters matched no attack: an empty audit would be stored and
+        # reported as a safety score of 0.0 for a model that was never tested.
+        raise HTTPException(
+            status_code=422,
+            detail="No attacks match the given categories, severities and limit.",
+        )
     try:
         _persist_session(db, report)
     except IntegrityError:
