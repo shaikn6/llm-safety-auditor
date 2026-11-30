@@ -207,6 +207,10 @@ class ReplayStore:
         created_at = datetime.now(timezone.utc).isoformat()
 
         with self._conn:
+            # INSERT OR REPLACE below overwrites the run summary, so the old
+            # attack rows must go too or a re-saved run_id keeps stale and
+            # duplicate rows (run_regression ids collide within one second).
+            self._conn.execute("DELETE FROM attack_runs WHERE run_id = ?", (run_id,))
             self._conn.execute(
                 """
                 INSERT OR REPLACE INTO audit_runs
